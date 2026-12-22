@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор домашних заданий</title>
+<meta name="claude:search" content="Генератор домашних заданий по банку задач ЕГЭ и ОГЭ: выбор экзамена, предмета, темы и количества задач, ссылка для учеников с автопроверкой ответов и печатная версия. Похож на конструктор ДЗ и тренажёр.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ambidexter&family=Didact+Gothic&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --band:#DCE3BE; --cell:rgba(220,227,190,.3); --cell2:rgba(220,227,190,.55);
+  --a1:#531410; --a2:#545732; --text:#3b3c24; --line:rgba(84,87,50,.25);
+  --head:'Ambidexter','Didact Gothic',Georgia,serif; --body:'Didact Gothic','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:var(--head);color:var(--a1);font-weight:400;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px 60px}
+header.top{background:var(--band);padding:26px 0 22px;margin-bottom:26px}
+header.top h1{font-size:34px;line-height:1.15}
+header.top p{margin:6px 0 0;color:var(--a2)}
+.step{background:var(--cell);border-radius:18px;padding:20px 22px;margin-bottom:18px}
+.step h2{font-size:22px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.step h2 .num{background:var(--a1);color:#fff;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-family:var(--body)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:inherit;color:var(--a2);background:var(--bg);border:1.5px solid var(--a2);border-radius:999px;padding:8px 18px;cursor:pointer;transition:.15s}
+.chip:hover{background:var(--band)}
+.chip.on{background:var(--a2);color:#fff}
+.chip[disabled]{opacity:.45;cursor:not-allowed}
+.chip small{opacity:.8;margin-left:6px}
+.soon{color:var(--a2);margin:12px 0 0;font-size:15px}
+details.task{background:var(--bg);border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:0}
+details.task>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:10px}
+details.task>summary::-webkit-details-marker{display:none}
+details.task>summary::after{content:"▾";margin-left:auto;color:var(--a2)}
+details[open].task>summary::after{content:"▴"}
+.tn{font-family:var(--head);color:var(--a1);font-size:18px}
+.cnt{color:var(--a2);font-size:14px}
+.topics{padding:2px 14px 12px 44px;display:grid;gap:6px}
+label.ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+input[type=checkbox]{accent-color:var(--a1);width:18px;height:18px;margin:2px 0 0;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{font:inherit;border:0;border-radius:999px;padding:11px 24px;cursor:pointer;background:var(--a1);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.alt{background:var(--bg);color:var(--a1);border:1.5px solid var(--a1)}
+.btn.sm{padding:6px 14px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],textarea{font:inherit;color:var(--text);background:var(--cell);border:1.5px solid var(--line);border-radius:12px;padding:9px 13px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--a2);background:var(--bg)}
+textarea{resize:vertical;min-height:80px}
+.stepper{display:inline-flex;align-items:center;gap:8px}
+.stepper input{width:84px;text-align:center}
+.stepper button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--a2);background:var(--bg);color:var(--a2);font-size:20px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}header.top h1{font-size:27px}}
+.fld label.l{display:block;font-size:14px;color:var(--a2);margin:0 0 4px}
+.pv{display:grid;gap:12px;margin-top:14px}
+.pcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.pcard .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:14px;color:var(--a2);flex-wrap:wrap}
+.pcard .hd b{font-family:var(--head);color:var(--a1);font-size:16px;font-weight:400}
+.pcard .hd .sp{margin-left:auto;display:flex;gap:8px}
+.pimg{display:block;max-width:100%;height:auto}
+.linkbox{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.linkbox input{flex:1 1 280px}
+.note{font-size:14px;color:var(--a2);margin-top:8px}
+.hidden{display:none!important}
+/* student */
+.hw-head{background:var(--band);padding:28px 0 20px;margin-bottom:22px}
+.hw-head h1{font-size:32px}
+.hw-head .cm{margin-top:10px;white-space:pre-wrap}
+.hw-head .sg{margin-top:8px;color:var(--a2)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar .prog{flex:1 1 160px;height:10px;border-radius:99px;background:var(--cell2);overflow:hidden}
+.bar .prog i{display:block;height:100%;width:0;background:var(--a2);transition:.3s}
+.bar .sc{color:var(--a1);font-family:var(--head);font-size:18px}
+.tcard{background:var(--cell);border-radius:18px;padding:16px 20px;margin-bottom:16px;border:2px solid transparent}
+.tcard.ok{border-color:var(--a2)}.tcard.bad{border-color:var(--a1)}
+.tcard .hd{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.tcard .hd b{font-family:var(--head);color:var(--a1);font-size:22px;font-weight:400}
+.tcard .hd span{color:var(--a2);font-size:14px}
+.imgbox{background:#fff;border-radius:12px;padding:8px 10px;overflow-x:auto}
+.ans{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ans .f{display:flex;align-items:center;gap:6px}
+.ans .f span{color:var(--a1);font-family:var(--head)}
+.ans input{width:150px}
+.ans input.ok{border-color:var(--a2);background:#fff;box-shadow:0 0 0 2px rgba(84,87,50,.25)}
+.ans input.bad{border-color:var(--a1);background:#fff;box-shadow:0 0 0 2px rgba(83,20,16,.2)}
+.msg{margin-top:8px;font-size:15px;min-height:22px}
+.msg.ok{color:var(--a2)}.msg.bad{color:var(--a1)}
+.key{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed var(--a2);color:var(--a2)}
+.final{background:var(--band);border-radius:18px;padding:20px 24px;margin-top:22px;text-align:center}
+.final h2{font-size:28px}
+.fn{display:none}
+@media print{
+  .bar,.btn,.noprint,.ans .btn,.msg{display:none!important}
+  .tcard{break-inside:avoid;background:#fff;border:1px solid #999}
+  .hw-head{background:#fff;border-bottom:2px solid #531410}
+  .ans input{border:0;border-bottom:1px solid #000;border-radius:0;background:none}
+  .key{display:block!important}
+}
+.print-lines{display:none}
+.printonly .print-lines{display:block!important;color:#000;font-size:18px;margin-top:12px}
+.printonly .print-lines.tall{height:230px;border-bottom:1px dotted #999}
+.printonly .ans,.printonly .solbox,.printonly .msg,.printonly .key{display:none!important}
+.printonly .tcard{background:#fff;border:1px solid #bbb}
+.teacherview .ans,.teacherview .solbox,.teacherview .msg{display:none!important}
+.solbox{margin-top:12px}
+.solbox textarea{min-height:150px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="bank/bank.js"></script>
+<script>
+(function(){
+"use strict";
+var SUBJ={ege:[["phys","Физика"],["inf","Информатика"],["math_base","Математика (базовый уровень)"],["math_prof","Математика (профильный уровень)"]],oge:[["phys","Физика"],["inf","Информатика"],["math","Математика"]]};
+function SUBJECTS(){return SUBJ[S.exam]||[];}
+var EXAMS=[["ege","ЕГЭ"],["oge","ОГЭ"]];
+var app=document.getElementById("app");
+var PROB={}, TASKOF={};
+function indexBank(){
+  Object.keys(BANK).forEach(function(e){Object.keys(BANK[e].subjects).forEach(function(s){
+    BANK[e].subjects[s].tasks.forEach(function(t,ti){t._i=ti;t.problems.forEach(function(p,pk){p._k=pk;PROB[p.id]=p;TASKOF[p.id]={t:t,e:e,s:s};});});});});
+}
+indexBank();
+function el(tag,attrs,kids){
+  var n=document.createElement(tag);
+  if(attrs)Object.keys(attrs).forEach(function(k){
+    if(k==="class")n.className=attrs[k];else if(k==="text")n.textContent=attrs[k];
+    else if(k.slice(0,2)==="on")n.addEventListener(k.slice(2),attrs[k]);
+    else if(attrs[k]!==false&&attrs[k]!==null&&attrs[k]!==undefined)n.setAttribute(k,attrs[k]);});
+  (kids||[]).forEach(function(c){if(c==null)return;n.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+  return n;
+}
+function enc(o){var j=JSON.stringify(o);return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))));}
+function ctxBox(parent,T,k){if(!T.ctx)return;parent.appendChild(el("div",{class:"pcard"},[el("div",{class:"hd"},[el("b",{text:"Общее условие"}),tt(T)]),el("div",{class:"imgbox"},[el("img",{class:"pimg",src:T.ctx.img,alt:"Общее условие",loading:"lazy",style:"width:"+Math.round(T.ctx.w*k)+"px"})])]));}
+function tl(t){return t.label||("№"+t.n);}
+function tt(t){return t.title?tl(t)+" · "+t.title:tl(t);}
+function hd(T,p){return tl(T)+" · "+T.topics[p.t]+(p.ln?" · Линия "+p.ln:"");}
+function plural(n,a,b,c){var m=n%100,k=n%10;if(m>10&&m<20)return c;if(k===1)return a;if(k>1&&k<5)return b;return c;}
+function postHeight(){try{parent.postMessage({type:"hw-height",h:document.documentElement.scrollHeight},"*");}catch(e){}}
+window.addEventListener("load",postHeight);window.addEventListener("resize",postHeight);
+new MutationObserver(postHeight).observe(document.body,{subtree:true,childList:true,attributes:true});
+
+/* ---------- answer check ---------- */
+function toNum(s){
+  s=String(s).toLowerCase().replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/,/g,".").replace(/%$/,"").replace(/\.$/,"");
+  var m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m)return parseFloat(m[1])/parseFloat(m[2]);
+  if(/^-?\d+(?:\.\d+)?$/.test(s))return parseFloat(s);
+  return null;
+}
+function normS(x){return String(x).toLowerCase().replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/,/g,".").replace(/%$/,"");}
+function same1(user,right){
+  var u=toNum(user),r=toNum(right);
+  if(u!==null&&r!==null)return Math.abs(u-r)<=1e-9*Math.max(1,Math.abs(r));
+  return normS(user)===normS(right);
+}
+function same(user,right){return String(right).split(/\s+или\s+|\|/).some(function(r){return same1(user,r);});}
+function labelOf(k,multi){ if(!multi)return ""; return k+")"; }
+
+/* ---------- state ---------- */
+var S={exam:"ege",subject:"math_prof",sel:{},lines:{},count:10,list:[],
+  meta:{title:"Домашнее задание",comment:"",sign:"",showAns:true},link:""};
+
+function subjectData(){var e=BANK[S.exam];return e&&e.subjects[S.subject]?e.subjects[S.subject]:null;}
+function pool(){
+  var d=subjectData();if(!d)return[];
+  var out=[],hasSel=Object.keys(S.sel).length>0,hasLn=Object.keys(S.lines).length>0;
+  if(!hasSel&&!hasLn)return out;
+  d.tasks.forEach(function(t){t.problems.forEach(function(p){
+    if(hasSel&&!S.sel[t._i+":"+p.t])return;
+    if(hasLn&&!S.lines[p.ln])return;
+    out.push(p);});});
+  return out;
+}
+function pick(){
+  var d=subjectData();if(!d){S.list=[];return;}
+  var groups={};
+  pool().forEach(function(p){var k=TASKOF[p.id].t._i+":"+p.t;(groups[k]=groups[k]||[]).push(p);});
+  var keys=Object.keys(groups);
+  keys.forEach(function(k){var a=groups[k];for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}});
+  var res=[],i=0,left=Math.min(S.count,pool().length);
+  while(left>0&&keys.length){
+    var k=keys[i%keys.length];
+    if(groups[k].length){res.push(groups[k].pop());left--;}
+    else{keys.splice(i%keys.length,1);continue;}
+    i++;
+  }
+  S.list=sortList(res);S.link="";
+}
+function sortList(a){return a.slice().sort(function(x,y){
+  var tx=TASKOF[x.id].t._i,ty=TASKOF[y.id].t._i;return tx-ty||x._k-y._k;});}
+function replaceOne(idx){
+  var cur=S.list[idx],used={};S.list.forEach(function(p){used[p.id]=1;});
+  var same=pool().filter(function(p){return !used[p.id]&&TASKOF[p.id].t._i===TASKOF[cur.id].t._i&&p.t===cur.t;});
+  var any=pool().filter(function(p){return !used[p.id];});
+  var c=same.length?same:any; if(!c.length)return;
+  S.list[idx]=c[Math.floor(Math.random()*c.length)];S.list=sortList(S.list);S.link="";
+}
+
+/* ---------- builder UI ---------- */
+function renderBuilder(){
+  app.innerHTML="";
+  var d=subjectData();
+  var root=el("div");
+  root.appendChild(el("header",{class:"top"},[el("div",{class:"wrap",style:"padding-bottom:0"},[
+    el("h1",{text:"Генератор домашних заданий"}),
+    el("p",{text:"Выберите экзамен, предмет и темы — получите готовое ДЗ с автопроверкой и ссылкой для учеников."})])]));
+  var w=el("div",{class:"wrap"});
+
+  /* 1 exam + subject */
+  var s1=el("section",{class:"step"});
+  s1.appendChild(el("h2",null,[el("span",{class:"num",text:"1"}),"Экзамен и предмет"]));
+  var r1=el("div",{class:"chips",style:"margin-bottom:12px"});
+  EXAMS.forEach(function(x){r1.appendChild(el("button",{class:"chip"+(S.exam===x[0]?" on":""),text:x[1],onclick:function(){S.exam=x[0];S.subject=SUBJ[x[0]][SUBJ[x[0]].length-1][0];S.sel={};S.lines={};S.list=[];S.link="";renderBuilder();}}));});
+  s1.appendChild(r1);
+  var r2=el("div",{class:"chips"});
+  SUBJECTS().forEach(function(x){
+    var has=BANK[S.exam]&&BANK[S.exam].subjects[x[0]];
+    var b=el("button",{class:"chip"+(S.subject===x[0]?" on":""),disabled:has?false:"disabled",onclick:function(){S.subject=x[0];S.sel={};S.lines={};S.list=[];S.link="";renderBuilder();}},[x[1]]);
+    if(!has)b.appendChild(el("small",{text:"скоро"}));
+    r2.appendChild(b);});
+  s1.appendChild(r2);
+  w.appendChild(s1);
+
+  if(!d){
+    w.appendChild(el("div",{class:"step"},[el("p",{text:"Для этого сочетания банк задач ещё не загружен. Выберите ЕГЭ → Математика (профильный уровень)."})]));
+    root.appendChild(w);app.appendChild(root);return;
+  }
+
+  /* 2 topics */
+  var s2=el("section",{class:"step"});
+  s2.appendChild(el("h2",null,[el("span",{class:"num",text:"2"}),"Номер задания и тема"]));
+  var tools=el("div",{class:"row",style:"margin-bottom:8px"},[
+    el("button",{class:"btn alt sm",text:"Выбрать всё",onclick:function(){d.tasks.forEach(function(t){t.topics.forEach(function(_,i){S.sel[t._i+":"+i]=1;});});S.list=[];renderBuilder();}}),
+    el("button",{class:"btn alt sm",text:"Сбросить",onclick:function(){S.sel={};S.lines={};S.list=[];renderBuilder();}}),
+    el("span",{class:"cnt",text:"Отметьте целое задание или отдельные темы внутри него"})]);
+  s2.appendChild(tools);
+  var lnSet={};d.tasks.forEach(function(t){t.problems.forEach(function(p){if(p.ln)lnSet[p.ln]=(lnSet[p.ln]||0)+1;});});
+  var lnKeys=Object.keys(lnSet).map(Number).sort(function(a,b){return a-b;});
+  if(lnKeys.length){
+    var lc=el("div",{class:"chips",style:"margin:4px 0 12px"});
+    lc.appendChild(el("span",{class:"cnt",style:"align-self:center",text:"Номер задания ЕГЭ (линия):"}));
+    lnKeys.forEach(function(k){lc.appendChild(el("button",{class:"chip"+(S.lines[k]?" on":""),style:"padding:5px 13px",text:String(k),title:lnSet[k]+" "+plural(lnSet[k],"задача","задачи","задач"),onclick:function(){if(S.lines[k])delete S.lines[k];else S.lines[k]=1;S.list=[];renderBuilder();}}));});
+    s2.appendChild(lc);
+    s2.appendChild(el("p",{class:"note",style:"margin:-4px 0 12px",text:"Можно выбрать только линию (задачи из всех тем) или сузить выбранные ниже темы до нужных линий."}));
+  }
+  d.tasks.forEach(function(t){
+    var counts=t.topics.map(function(_,i){return t.problems.filter(function(p){return p.t===i;}).length;});
+    var nsel=t.topics.filter(function(_,i){return S.sel[t._i+":"+i];}).length;
+    var det=el("details",{class:"task"});
+    if(nsel)det.setAttribute("open","");
+    var all=el("input",{type:"checkbox"});
+    all.checked=nsel===t.topics.length;all.indeterminate=nsel>0&&nsel<t.topics.length;
+    all.addEventListener("click",function(e){e.stopPropagation();});
+    all.addEventListener("change",function(){t.topics.forEach(function(_,i){if(all.checked)S.sel[t._i+":"+i]=1;else delete S.sel[t._i+":"+i];});S.list=[];renderBuilder();});
+    det.appendChild(el("summary",null,[all,el("span",{class:"tn",text:tt(t)}),el("span",{class:"cnt",text:t.problems.length+" "+plural(t.problems.length,"задача","задачи","задач")})]));
+    var tp=el("div",{class:"topics"});
+    t.topics.forEach(function(name,i){
+      var cb=el("input",{type:"checkbox"});cb.checked=!!S.sel[t._i+":"+i];
+      cb.addEventListener("change",function(){if(cb.checked)S.sel[t._i+":"+i]=1;else delete S.sel[t._i+":"+i];S.list=[];renderBuilder();});
+      tp.appendChild(el("label",{class:"ck"},[cb,el("span",null,[name+" ",el("span",{class:"cnt",text:"("+counts[i]+")"})])]));});
+    det.appendChild(tp);s2.appendChild(det);
+  });
+  w.appendChild(s2);
+
+  /* 3 count */
+  var avail=pool().length;
+  var s3=el("section",{class:"step"});
+  s3.appendChild(el("h2",null,[el("span",{class:"num",text:"3"}),"Сколько задач"]));
+  var inp=el("input",{type:"number",min:"1",max:String(Math.max(avail,1)),value:String(S.count)});
+  inp.addEventListener("change",function(){S.count=Math.max(1,Math.min(parseInt(inp.value)||1,Math.max(avail,1)));inp.value=S.count;});
+  var st=el("div",{class:"stepper"},[
+    el("button",{text:"−",onclick:function(){S.count=Math.max(1,S.count-1);inp.value=S.count;}}),inp,
+    el("button",{text:"+",onclick:function(){S.count=Math.min(Math.max(avail,1),S.count+1);inp.value=S.count;}})]);
+  var go=el("button",{class:"btn",text:S.list.length?"Подобрать заново":"Подобрать задачи",disabled:avail?false:"disabled",onclick:function(){S.count=Math.max(1,Math.min(parseInt(inp.value)||1,avail));pick();renderBuilder();document.getElementById("preview")&&document.getElementById("preview").scrollIntoView({behavior:"smooth"});}});
+  s3.appendChild(el("div",{class:"row"},[st,go,el("span",{class:"cnt",text:avail?("доступно: "+avail):"сначала выберите темы"})]));
+  s3.appendChild(el("p",{class:"note",text:"Если выбрано несколько тем, задачи берутся поровну из каждой, случайным образом."}));
+  w.appendChild(s3);
+
+  /* 4 preview */
+  if(S.list.length){
+    var s4=el("section",{class:"step",id:"preview"});
+    s4.appendChild(el("h2",null,[el("span",{class:"num",text:"4"}),"Состав ДЗ — "+S.list.length+" "+plural(S.list.length,"задача","задачи","задач")]));
+    var pv=el("div",{class:"pv"});
+    S.list.forEach(function(p,i){
+      var T=TASKOF[p.id].t;
+      if(i===0||TASKOF[S.list[i-1].id].t!==T)ctxBox(pv,T,1.15);
+      pv.appendChild(el("div",{class:"pcard"},[
+        el("div",{class:"hd"},[el("b",{text:(i+1)+"."}),hd(T,p),
+          el("span",{class:"sp"},[el("button",{class:"btn alt sm",text:"↻ Заменить",onclick:function(){replaceOne(i);renderBuilder();}}),
+            el("button",{class:"btn alt sm",text:"× Убрать",onclick:function(){S.list.splice(i,1);S.link="";renderBuilder();}})])]),
+        el("div",{class:"imgbox"},[el("img",{class:"pimg",src:p.img,alt:"Условие задачи",loading:"lazy",style:"width:"+Math.round(p.w*1.15)+"px"})])]));});
+    s4.appendChild(pv);w.appendChild(s4);
+
+    /* 5 style + output */
+    var s5=el("section",{class:"step"});
+    s5.appendChild(el("h2",null,[el("span",{class:"num",text:"5"}),"Оформление и ссылка"]));
+    var title=el("input",{type:"text",value:S.meta.title,placeholder:"Например: ДЗ №5. Планиметрия"});
+    title.addEventListener("input",function(){S.meta.title=title.value;S.link="";});
+    var sign=el("input",{type:"text",value:S.meta.sign,placeholder:"Например: Ваш преподаватель, Анна Петровна"});
+    sign.addEventListener("input",function(){S.meta.sign=sign.value;S.link="";});
+    var com=el("textarea",{placeholder:"Пожелания, срок сдачи, что повторить перед выполнением…"});com.value=S.meta.comment;
+    com.addEventListener("input",function(){S.meta.comment=com.value;S.link="";});
+    var show=el("input",{type:"checkbox"});show.checked=S.meta.showAns;
+    show.addEventListener("change",function(){S.meta.showAns=show.checked;S.link="";});
+    s5.appendChild(el("div",{class:"grid2"},[
+      el("div",{class:"fld"},[el("label",{class:"l",text:"Название"}),title]),
+      el("div",{class:"fld"},[el("label",{class:"l",text:"Подпись"}),sign])]));
+    s5.appendChild(el("div",{class:"fld",style:"margin-top:12px"},[el("label",{class:"l",text:"Комментарий для учеников"}),com]));
+    s5.appendChild(el("label",{class:"ck",style:"margin-top:12px"},[show,el("span",{text:"Разрешить ученику нажать «Показать ответ» после проверки"})]));
+    var out=el("div",{style:"margin-top:16px"});
+    var mk=el("button",{class:"btn",text:"Создать ДЗ",onclick:function(){makeLink(out);}});
+    s5.appendChild(mk);s5.appendChild(out);
+    if(S.link)fillOut(out);
+    w.appendChild(s5);
+  }
+  root.appendChild(w);app.appendChild(root);
+}
+function baseUrl(){return location.href.split("#")[0];}
+function makeLink(out){
+  var o={v:1,t:S.meta.title,c:S.meta.comment,s:S.meta.sign,a:S.meta.showAns?1:0,p:S.list.map(function(p){return p.id;})};
+  S.link=baseUrl()+"#hw="+enc(o);fillOut(out);
+}
+function fillOut(out){
+  out.innerHTML="";
+  var inp=el("input",{type:"text",readonly:"readonly",value:S.link});
+  inp.addEventListener("focus",function(){inp.select();});
+  var cp=el("button",{class:"btn alt",text:"Скопировать ссылку",onclick:function(){
+    inp.select();
+    var ok=function(){cp.textContent="Скопировано ✓";setTimeout(function(){cp.textContent="Скопировать ссылку";},1800);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(S.link).then(ok,function(){document.execCommand("copy");ok();});
+    else{document.execCommand("copy");ok();}}});
+  out.appendChild(el("div",{class:"linkbox"},[inp,cp]));
+  out.appendChild(el("div",{class:"linkbox"},[
+    el("a",{class:"btn",href:S.link,target:"_blank",style:"text-decoration:none",text:"Открыть как ученик"}),
+    el("a",{class:"btn alt",href:S.link+"&print=1",target:"_blank",style:"text-decoration:none",text:"Печать / PDF — без ответов"}),
+    el("a",{class:"btn alt",href:S.link+"&teacher=1",target:"_blank",style:"text-decoration:none",text:"Печать / PDF — с ответами"})]));
+  out.appendChild(el("p",{class:"note",text:"Отправьте ссылку ученикам: задачи откроются с полями для ответов и автопроверкой."}));
+}
+
+/* ---------- student UI ---------- */
+function renderHomework(o,mode){
+  var printOnly=(mode==="print"),teacher=(mode==="teacher"||printOnly);
+  if(printOnly)document.body.classList.add("printonly");
+  if(mode==="teacher")document.body.classList.add("teacherview");
+  app.innerHTML="";
+  var list=(o.p||[]).map(function(id){return PROB[id];}).filter(Boolean);
+  var key="hw:"+enc(o).slice(0,60)+":"+(o.p||[]).length;
+  var saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}");}catch(e){}
+  function save(){try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}}
+  document.title=o.t||"Домашнее задание";
+  var head=el("div",{class:"hw-head"},[el("div",{class:"wrap",style:"padding-bottom:0"},[
+    el("h1",{text:o.t||"Домашнее задание"}),
+    o.c?el("div",{class:"cm",text:o.c}):null,
+    o.s?el("div",{class:"sg",text:o.s}):null])]);
+  app.appendChild(head);
+  var w=el("div",{class:"wrap"});
+  var total=list.filter(function(p){return !(TASKOF[p.id].t.auto===false||p.m);}).length,done=0,right=0;
+  var state={}; // id -> true/false/undefined
+  var prog=el("i"),sc=el("span",{class:"sc",text:"Решено верно: 0 из "+total});
+  var bar=el("div",{class:"bar"},[sc,el("div",{class:"prog"},[prog]),
+    el("button",{class:"btn sm",text:"Проверить всё",onclick:function(){cards.forEach(function(c){c.check(true);});}}),
+    teacher?el("button",{class:"btn alt sm",text:"Печать",onclick:function(){window.print();}}):null]);
+  if(!teacher)w.appendChild(bar);else w.appendChild(el("div",{class:"bar"},[el("button",{class:"btn sm",text:"Печать / сохранить в PDF",onclick:function(){window.print();}}),el("span",{class:"cnt",text:printOnly?"Версия для печати без ответов":"Версия с ответами для преподавателя"})]));
+  var cards=[];
+  function refresh(){
+    var r=0,a=0;list.forEach(function(p){if(state[p.id]===true)r++;if(state[p.id]!==undefined)a++;});if(!total)return;
+    right=r;sc.textContent="Решено верно: "+r+" из "+total;prog.style.width=(total?r/total*100:0)+"%";
+    if(a===total&&total&&!teacher){final.classList.remove("hidden");
+      fh.textContent=r===total?"Отлично! Все задачи решены верно":"Ваш результат: "+r+" из "+total;
+      fp.textContent=r===total?"":"Вернитесь к задачам с красной рамкой и попробуйте ещё раз.";}
+    else final.classList.add("hidden");
+  }
+  list.forEach(function(p,idx){
+    var T=TASKOF[p.id].t;
+    var multi=p.a.length>1;
+    if(idx===0||TASKOF[list[idx-1].id].t!==T)ctxBox(w,T,1.25);
+    var card=el("div",{class:"tcard"});
+    card.appendChild(el("div",{class:"hd"},[el("b",{text:"Задача "+(idx+1)}),el("span",{text:hd(T,p)})]));
+    card.appendChild(el("div",{class:"imgbox"},[el("img",{class:"pimg",src:p.img,alt:"Условие задачи",style:"width:"+Math.round(p.w*1.25)+"px"})]));
+    var msg=el("div",{class:"msg"});
+    var inputs=[];
+    var ansRow=el("div",{class:"ans"});
+    var detailed=T.auto===false||!!p.m;
+    var sol=null;
+    if(!detailed){
+      p.a.forEach(function(pair,k){
+        var inp=el("input",{type:"text",inputmode:"text",autocomplete:"off",placeholder:"Ответ"});
+        inp.value=(saved[p.id]&&saved[p.id][k])||"";
+        inp.addEventListener("input",function(){inp.className="";card.className="tcard";msg.textContent="";msg.className="msg";state[p.id]=undefined;saved[p.id]=saved[p.id]||[];saved[p.id][k]=inp.value;save();refresh();});
+        inp.addEventListener("keydown",function(e){if(e.key==="Enter")c.check();});
+        inputs.push(inp);
+        ansRow.appendChild(el("div",{class:"f"},[multi?el("span",{text:labelOf(pair[0],true)}):null,inp]));});
+      var btn=el("button",{class:"btn sm",text:"Проверить",onclick:function(){c.check();}});
+      ansRow.appendChild(btn);
+      var showBtn=null;
+      if(o.a&&!teacher){showBtn=el("button",{class:"btn alt sm hidden",text:"Показать ответ",onclick:function(){
+        keyBox.textContent="Ответ: "+p.a.map(function(x){return (multi?x[0]+") ":"")+x[1].replace(".",",");}).join(";  ");keyBox.classList.remove("hidden");}});
+        ansRow.appendChild(showBtn);}
+    } else {
+      sol=el("div",{class:"solbox"},[el("textarea",{placeholder:"Запишите решение здесь"})]);
+      var ta=sol.firstChild;ta.value=(saved[p.id]&&saved[p.id][0])||"";
+      ta.addEventListener("input",function(){saved[p.id]=[ta.value];save();});
+    }
+    card.appendChild(ansRow);if(sol)card.appendChild(sol);
+    card.appendChild(msg);
+    var keyBox=el("div",{class:"key hidden"});
+    if(teacher&&!printOnly&&!p.a.length){keyBox.textContent="Ответ в банке не указан, решение проверяет преподаватель.";keyBox.classList.remove("hidden");}
+    else if(teacher&&!printOnly){keyBox.textContent="Ответ: "+p.a.map(function(x){return (multi?x[0]+") ":"")+x[1].replace(".",",");}).join(";  ");keyBox.classList.remove("hidden");}
+    card.appendChild(keyBox);
+    card.appendChild(el("div",{class:"print-lines "+(detailed?"tall":"aline"),text:detailed?"Решение:":"Ответ: ____________________"}));
+    var c={check:function(quiet){
+      if(detailed)return;
+      var filled=inputs.every(function(i){return i.value.trim()!=="";});
+      if(!filled){if(!quiet){msg.textContent="Введите ответ"+(multi?" во все поля":"");msg.className="msg bad";}return;}
+      var allok=true;
+      inputs.forEach(function(inp,k){var okk=same(inp.value,p.a[k][1]);inp.className=okk?"ok":"bad";if(!okk)allok=false;});
+      state[p.id]=allok;card.className="tcard "+(allok?"ok":"bad");
+      msg.textContent=allok?"Верно ✓":(multi?"Есть ошибка. Проверьте поля, выделенные красным.":"Неверно. Попробуйте ещё раз.");
+      msg.className="msg "+(allok?"ok":"bad");
+      if(showBtn&&!allok)showBtn.classList.remove("hidden");
+      refresh();}};
+    cards.push(c);
+    w.appendChild(card);
+  });
+  var fh=el("h2"),fp=el("p");
+  var final=el("div",{class:"final hidden"},[fh,fp]);
+  w.appendChild(final);
+  if(!teacher)w.appendChild(el("p",{class:"note noprint",style:"text-align:center",text:"Ответы сохраняются в вашем браузере."}));
+  app.appendChild(w);
+  list.forEach(function(p){ if(saved[p.id]&&TASKOF[p.id].t.auto!==false){} });
+  refresh();
+}
+
+/* ---------- start ---------- */
+function route(){
+  var h=location.hash||"";
+  var m=h.match(/^#hw=([^&]+)(?:&(teacher|print)=1)?/);
+  if(m){try{renderHomework(dec(m[1]),m[2]||"");return;}catch(e){app.innerHTML="";app.appendChild(el("div",{class:"wrap"},[el("h2",{text:"Не удалось открыть ДЗ",style:"margin-top:40px"}),el("p",{text:"Ссылка повреждена. Попросите преподавателя прислать её ещё раз."})]));return;}}
+  renderBuilder();
+}
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0);});
+route();
+})();
+</script>
+</body>
+</html>
